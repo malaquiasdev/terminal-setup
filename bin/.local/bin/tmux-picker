@@ -133,7 +133,7 @@ pick() {
       --preview-window 'right,60%,border-rounded,follow' \
       --preview-label ' Preview ' \
       --bind "ctrl-r:reload('$SELF' list-$kind)" \
-      --color 'bg+:#3c3836,fg+:#ebdbb2,hl:#fabd2f,hl+:#fabd2f,border:#fe8019,label:#fe8019,pointer:#fe8019,prompt:#fe8019,info:#a89984' \
+      --color 'fg:#4c4f69,bg:-1,bg+:#ccd0da,fg+:#4c4f69,hl:#d20f39,hl+:#d20f39,border:#8839ef,label:#8839ef,pointer:#8839ef,prompt:#8839ef,info:#6c6f85,marker:#7287fd,spinner:#dc8a78,header:#d20f39,gutter:-1' \
       "$@"
 }
 

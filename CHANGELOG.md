@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0 — a theme that holds together
+
+### Changed
+- **tmux appearance, redone.** Rounded powerline pills on a bottom bar that is visibly distinct from the terminal background (it used the same colour before). Session pill turns red while the prefix is armed; the current window is mauve, others are quiet grey; zoom and bell markers inline; the "Claude is waiting" chip and a clock on the right (date and hostname dropped). Heavy mauve border on the active pane, visible-but-quiet border on the others; messages, popups and copy mode share the palette. The palette lives in `@`-options at the top of the section, so a new flavour is a one-block change.
+- **Text colour is chosen by contrast ratio**, not by eye: light text only on mauve, blue and red (4.3–4.8:1); dark text on the pale accents (4.4–6.3:1). The old yellow chip used light text at 2.3:1.
+- **`tmux-picker` (the `home` dashboard and the pickers)** still had hard-coded Gruvbox dark fzf colours; they are Latte now.
+
+### Added
+- `starship/` package: Catppuccin Latte powerline prompt. System + directory block, then separate pills for git, language runtimes and docker that disappear when empty (no stray separators outside a project). Starship 1.20 has no built-in Catppuccin powerline preset, so this is hand-written with a `catppuccin_latte` palette.
+- `make check` now also verifies that the tmux palette expands and that the Starship config parses without warnings.
+
+### Migration
+```bash
+git pull && make backup && make install   # links the new starship package
+tmux source-file ~/.config/tmux/tmux.conf  # or prefix + r
+```
+
 ## 2.0.0 — rewrite from scratch
 
 ### Added

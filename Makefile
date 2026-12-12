@@ -1,6 +1,6 @@
 # Dotfiles are symlinked into $HOME with GNU Stow: one package per directory,
 # each mirroring the layout it should have under $HOME (dot-foo -> .foo).
-PACKAGES := zsh tmux ghostty nvim bin
+PACKAGES := zsh tmux ghostty nvim starship bin
 STOW     := stow --dotfiles --no-folding --dir=$(CURDIR) --target=$(HOME)
 
 .PHONY: help install dry-run uninstall backup check
