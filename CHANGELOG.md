@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- A Catppuccin Latte pixel-art banner at the top of the README.
+
 ### Changed
 - **Ghostty: solid background.** `background-opacity` is now `1` and the blur is gone. With a light theme, the window behind the terminal showed through the text.
 
@@ -23,6 +26,10 @@
 - `make check` validates the Ghostty config.
 
 ## 2.2.0 — herdr
+
+### Fixed (found right after 2.2.0, shipped in 2.2.1)
+- **Neovim: no line numbers after opening a file from the dashboard.** The dashboard turned `number`, `cursorline` and `list` off for its window and never restored them (and setting them with `vim.wo` also overwrote the global value). They are now set window-locally and restored when the dashboard closes. (#18)
+- **Neovim: `lualine: There are some issues with your config`.** The theme `catppuccin` does not exist; it is `catppuccin-latte`. (#18)
 
 ### Added
 - `herdr/` package: `~/.config/herdr/config.toml` in the repo, with the **Catppuccin Latte** theme (herdr defaulted to the dark `catppuccin`) and your existing settings (`onboarding = false`, system notifications). Keybindings are the herdr defaults on purpose.
