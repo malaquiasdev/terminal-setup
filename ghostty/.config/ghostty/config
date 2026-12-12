@@ -11,8 +11,9 @@ font-thicken = true
 # --- Theme --------------------------------------------------------------
 # Built into Ghostty. Browse with: ghostty +list-themes
 theme = Catppuccin Latte
-background-opacity = 0.95
-background-blur-radius = 20
+# Solid background: a translucent light theme shows the window behind it
+# through the text (readability), so opacity stays at 1.
+background-opacity = 1
 
 # --- Window -------------------------------------------------------------
 window-padding-x = 12
