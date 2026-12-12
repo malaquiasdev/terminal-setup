@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/banner.svg" alt="terminal-setup" width="100%"></p>
+
 # terminal-setup
 
 My terminal, as code: **Ghostty + herdr + Neovim + zsh** (tmux is still included), all in one light palette ([Catppuccin Latte](https://github.com/catppuccin/catppuccin)), installed as symlinks with [GNU Stow](https://www.gnu.org/software/stow/).
