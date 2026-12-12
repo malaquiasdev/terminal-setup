@@ -64,10 +64,30 @@ function M.open()
   vim.bo[buf].bufhidden = "wipe"
   vim.bo[buf].filetype = "dashboard"
   vim.api.nvim_win_set_buf(0, buf)
-  for _, opt in ipairs({ "number", "relativenumber", "cursorline", "list" }) do
-    vim.wo[0][opt] = false
+  local win = vim.api.nvim_get_current_win()
+  -- scope = "local" on purpose: `vim.wo[win].x = v` would ALSO overwrite the
+  -- global value, and every later window would start without line numbers.
+  local function set_local(opt, value)
+    vim.api.nvim_set_option_value(opt, value, { scope = "local", win = win })
   end
-  vim.wo[0].statusline = " "
+  for _, opt in ipairs({ "number", "relativenumber", "cursorline", "list" }) do
+    set_local(opt, false)
+  end
+  set_local("statusline", " ")
+  -- Window options outlive the buffer: without this, a file opened from the
+  -- dashboard reuses the window and inherits no line numbers, no cursorline.
+  -- `opt<` resets a window-local option back to its global value.
+  vim.api.nvim_create_autocmd("BufWinLeave", {
+    buffer = buf,
+    once = true,
+    callback = function()
+      if vim.api.nvim_win_is_valid(win) then
+        vim.api.nvim_win_call(win, function()
+          vim.cmd("setlocal number< relativenumber< cursorline< list< statusline<")
+        end)
+      end
+    end,
+  })
 
   for _, m in ipairs(menu) do
     vim.keymap.set("n", m[1], "<cmd>" .. m[3] .. "<cr>", { buffer = buf, nowait = true, desc = m[2] })

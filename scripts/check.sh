@@ -49,6 +49,10 @@ run nvim --headless "+Lazy! restore" +qa
 nvim --headless +"lua vim.defer_fn(function() \
   io.stdout:write(vim.g.colors_name == 'catppuccin-latte' and 'colorscheme ok\n' or 'colorscheme MISSING\n'); \
   vim.cmd('qa!') end, 500)" 2>&1
+# Regression: a file opened from the dashboard must get line numbers back.
+nvim --headless +"lua vim.defer_fn(function() vim.cmd('edit ' .. vim.fn.fnameescape('$PWD/VERSION')); \
+  io.stdout:write((vim.wo.number and vim.wo.cursorline and vim.wo.list) and 'dashboard->file options ok\n' or 'dashboard->file options BROKEN\n'); \
+  vim.cmd('qa!') end, 500)" 2>&1
 rm -rf "$sandbox"
 
 echo
