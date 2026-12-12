@@ -20,6 +20,25 @@ echo "$out"
 [[ $out == "prefix C-a" ]] || { echo "FAIL: tmux.conf did not load cleanly"; fail=1; }
 tmux -L "$sock" kill-server 2>/dev/null
 
+step "stow install in a sandbox HOME (conflict, backup, idempotency)"
+if command -v stow >/dev/null; then
+  fake="$(mktemp -d)"
+  echo "# pre-existing" >"$fake/.zshrc"
+  HOME="$fake" make -s install >/dev/null 2>&1 && { echo "FAIL: install should abort on a conflicting ~/.zshrc"; fail=1; }
+  [[ $(cat "$fake/.zshrc") == "# pre-existing" ]] || { echo "FAIL: stow touched a conflicting file"; fail=1; }
+  HOME="$fake" make -s backup >/dev/null || fail=1
+  HOME="$fake" make -s install >/dev/null 2>&1 || { echo "FAIL: install after backup"; fail=1; }
+  links="$(find "$fake" -type l -not -path '*/.dotfiles-backup/*' | wc -l | tr -d ' ')"
+  echo "links created: $links"
+  [[ $links -ge 15 ]] || { echo "FAIL: expected >= 15 links"; fail=1; }
+  [[ $(HOME="$fake" make -s backup) == "nothing to back up" ]] || { echo "FAIL: backup is not idempotent"; fail=1; }
+  HOME="$fake" make -s uninstall >/dev/null 2>&1 || fail=1
+  [[ -z $(find "$fake" -type l -not -path '*/.dotfiles-backup/*') ]] || { echo "FAIL: uninstall left links"; fail=1; }
+  rm -rf "$fake"
+else
+  echo "skipped: stow not installed"
+fi
+
 step "nvim (sandboxed XDG dirs, headless)"
 sandbox="$(mktemp -d)"
 mkdir -p "$sandbox/config"

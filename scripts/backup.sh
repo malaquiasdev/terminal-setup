@@ -16,14 +16,28 @@ targets=(
   "$HOME/.local/bin/claude-notify"
 )
 
+# A real directory (e.g. ~/.config/nvim) is "ours" when everything inside it is a
+# link into this repo: stow creates the directories and links the files.
+managed_dir() {
+  local f
+  while IFS= read -r -d '' f; do
+    [[ -L $f && -e $f && $(readlink -f "$f") == "$REPO"/* ]] || return 1
+  done < <(find "$1" ! -type d -print0)
+}
+
 moved=0
 for t in "${targets[@]}"; do
   [[ -e $t || -L $t ]] || continue
-  # Already managed by this repo? Leave it.
-  if [[ -L $t && $(readlink "$t") == "$REPO"/* ]]; then continue; fi
+  # Already managed? Only a *working* relative link into the repo counts. Old
+  # absolute links (or broken ones) must be moved, or stow will conflict.
+  if [[ -L $t ]]; then
+    [[ -e $t && $(readlink "$t") != /* && $(readlink -f "$t") == "$REPO"/* ]] && continue
+  elif [[ -d $t ]]; then
+    managed_dir "$t" && continue
+  fi
   mkdir -p "$DEST/$(dirname "${t#"$HOME"/}")"
   mv "$t" "$DEST/${t#"$HOME"/}"
   echo "moved $t -> $DEST/${t#"$HOME"/}"
   moved=$((moved + 1))
 done
-((moved)) && echo "backup in $DEST" || echo "nothing to back up"
+if ((moved)); then echo "backup in $DEST"; else echo "nothing to back up"; fi
