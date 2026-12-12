@@ -15,10 +15,20 @@ run zsh -n zsh/dot-zshrc
 
 step "tmux config (private socket)"
 sock="check-$$"
-out="$(tmux -L "$sock" -f "$PWD/tmux/.config/tmux/tmux.conf" start-server \; show -g prefix 2>&1)"
+out="$(tmux -L "$sock" -f "$PWD/tmux/.config/tmux/tmux.conf" new-session -d -s chk \; show -g prefix 2>&1)"
 echo "$out"
 [[ $out == "prefix C-a" ]] || { echo "FAIL: tmux.conf did not load cleanly"; fail=1; }
+left="$(tmux -L "$sock" display -p -t chk '#{E:status-left}' 2>&1)"
+[[ $left == *"#1e66f5"* && $left != *"#{@"* ]] || { echo "FAIL: palette options did not expand in status-left"; fail=1; }
 tmux -L "$sock" kill-server 2>/dev/null
+
+step "starship config"
+if command -v starship >/dev/null; then
+  warn="$(STARSHIP_CONFIG="$PWD/starship/.config/starship.toml" STARSHIP_LOG=warn starship prompt 2>&1 >/dev/null)"
+  if [[ -z $warn ]]; then echo "parses without warnings"; else echo "FAIL: $warn"; fail=1; fi
+else
+  echo "skipped: starship not installed"
+fi
 
 step "stow install in a sandbox HOME (conflict, backup, idempotency)"
 if command -v stow >/dev/null; then
@@ -30,7 +40,7 @@ if command -v stow >/dev/null; then
   HOME="$fake" make -s install >/dev/null 2>&1 || { echo "FAIL: install after backup"; fail=1; }
   links="$(find "$fake" -type l -not -path '*/.dotfiles-backup/*' | wc -l | tr -d ' ')"
   echo "links created: $links"
-  [[ $links -ge 15 ]] || { echo "FAIL: expected >= 15 links"; fail=1; }
+  [[ $links -ge 20 ]] || { echo "FAIL: expected >= 20 links"; fail=1; }
   [[ $(HOME="$fake" make -s backup) == "nothing to back up" ]] || { echo "FAIL: backup is not idempotent"; fail=1; }
   HOME="$fake" make -s uninstall >/dev/null 2>&1 || fail=1
   [[ -z $(find "$fake" -type l -not -path '*/.dotfiles-backup/*') ]] || { echo "FAIL: uninstall left links"; fail=1; }

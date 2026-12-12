@@ -1,0 +1,144 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+# Starship prompt: Catppuccin Latte, powerline segments.
+# Stowed to ~/.config/starship.toml. Needs a Nerd Font (JetBrainsMono Nerd Font).
+# Text colour per segment was chosen by contrast ratio: `base` on mauve, `ink`
+# on the paler accents.
+
+palette = 'catppuccin_latte'
+add_newline = true
+
+format = """
+[](fg:mauve)\
+$os\
+$username\
+[](bg:peach fg:mauve)\
+$directory\
+[](fg:peach)\
+( [](fg:yellow)$git_branch$git_status[](fg:yellow))\
+( [](fg:green)$c$rust$golang$nodejs$bun$python$java$kotlin$php[](fg:green))\
+( [](fg:sapphire)$docker_context[](fg:sapphire))\
+$line_break$character"""
+
+# Groups in ( ) vanish when every variable inside is empty, so outside a git
+# repo or a language project the prompt is just the system + directory block.
+
+[os]
+disabled = false
+style = "bg:mauve fg:base"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Macos = ""
+Linux = ""
+Ubuntu = ""
+Debian = ""
+Arch = ""
+Windows = ""
+
+[username]
+show_always = false  # only over ssh or as root
+style_user = "bg:mauve fg:base"
+style_root = "bg:mauve fg:red bold"
+format = "[ $user ]($style)"
+
+[directory]
+style = "bg:peach fg:ink"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:yellow fg:ink"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:yellow fg:ink"
+format = "[($all_status$ahead_behind )]($style)"
+
+[nodejs]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[bun]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[rust]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[golang]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[python]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version)(\\($virtualenv\\)) ]($style)"
+
+[c]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[java]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[kotlin]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[php]
+symbol = ""
+style = "bg:green fg:ink"
+format = "[ $symbol( $version) ]($style)"
+
+[docker_context]
+symbol = ""
+style = "bg:sapphire fg:ink"
+format = "[ $symbol( $context) ]($style)"
+
+[line_break]
+disabled = false
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold lavender)"
+
+[palettes.catppuccin_latte]
+rosewater = "#dc8a78"
+flamingo = "#dd7878"
+pink = "#ea76cb"
+mauve = "#8839ef"
+red = "#d20f39"
+maroon = "#e64553"
+peach = "#fe640b"
+yellow = "#df8e1d"
+green = "#40a02b"
+teal = "#179299"
+sky = "#04a5e5"
+sapphire = "#209fb5"
+blue = "#1e66f5"
+lavender = "#7287fd"
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+subtext0 = "#6c6f85"
+overlay2 = "#7c7f93"
+overlay1 = "#8c8fa1"
+overlay0 = "#9ca0b0"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+surface0 = "#ccd0da"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
+ink = "#1e1e2e"
