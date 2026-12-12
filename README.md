@@ -2,7 +2,7 @@
 
 My terminal, as code: **Ghostty + herdr + Neovim + zsh** (tmux is still included), all in one light palette ([Catppuccin Latte](https://github.com/catppuccin/catppuccin)), installed as symlinks with [GNU Stow](https://www.gnu.org/software/stow/).
 
-![version](https://img.shields.io/badge/version-2.2.0-8839ef)
+![version](https://img.shields.io/badge/version-2.2.1-8839ef)
 
 ## Install
 
@@ -48,6 +48,7 @@ Machine-specific zsh settings (work proxy, extra PATH entries) go in `~/.zshrc.l
 
 - `nvim-treesitter` is on its frozen `master` branch because `main` needs Neovim 0.12. Switch when you upgrade.
 - tmux plugins (resurrect/continuum) are optional: install [tpm](https://github.com/tmux-plugins/tpm) to enable them; everything else works without it.
+- **Claude Code in herdr (optional).** `herdr integration install claude` adds a `SessionStart` hook (`~/.claude/hooks/herdr-agent-state.sh`, plus an entry in `~/.claude/settings.json`). Inside herdr it tells the server which Claude session runs in which pane; outside herdr it exits immediately. It does **not** report working/blocked state. The script is generated and overwritten by herdr, so it is not in this repo. Undo with `herdr integration uninstall claude`; check with `herdr integration status`.
 - Claude Code hooks should call `~/.local/bin/claude-notify` (it used to live at `tmux/claude-notify.sh`).
 
 ## License

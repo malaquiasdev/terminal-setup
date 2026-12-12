@@ -22,6 +22,16 @@ left="$(tmux -L "$sock" display -p -t chk '#{E:status-left}' 2>&1)"
 [[ $left == *"#1e66f5"* && $left != *"#{@"* ]] || { echo "FAIL: palette options did not expand in status-left"; fail=1; }
 tmux -L "$sock" kill-server 2>/dev/null
 
+step "ghostty config"
+if command -v ghostty >/dev/null; then
+  if ghostty +validate-config --config-file="$PWD/ghostty/.config/ghostty/config"; then echo "valid"; else echo "FAIL: ghostty config"; fail=1; fi
+  # Ghostty's own default for cmd+shift+w is close_window (all tabs); we want close_tab.
+  grep -qx 'keybind = super+shift+w=close_tab' "$PWD/ghostty/.config/ghostty/config" \
+    || { echo "FAIL: cmd+shift+w is not bound to close_tab"; fail=1; }
+else
+  echo "skipped: ghostty not installed"
+fi
+
 step "starship config"
 if command -v starship >/dev/null; then
   warn="$(STARSHIP_CONFIG="$PWD/starship/.config/starship.toml" STARSHIP_LOG=warn starship prompt 2>&1 >/dev/null)"

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.1
+
+### Fixed
+- **Ghostty: `cmd+shift+w` closed the whole window.** The 2.0.0 rewrite dropped the explicit `cmd+shift+w = close_tab` line believing it was a default; Ghostty's default for that chord is `close_window`. It is back. (`cmd+alt+w` closes the tab, `cmd+w` the split.) The 2.0.0 note saying close bindings "are no longer re-declared" was wrong for this one.
+
+### Fixed (also)
+- **Ghostty: `font-thicken = true   # comment`** was an invalid value (Ghostty has no trailing comments), so the setting was rejected and the config reported an error. Comments now sit on their own line.
+
+### Removed
+- The WSL2 branch (`clip.exe`) of the tmux copy-mode clipboard binding. macOS keeps `pbcopy`; other systems fall back to `xclip`.
+
+### Documented
+- The optional herdr integration for Claude Code (what the hook does and does not do, how to install and undo it).
+
+### Added
+- `make check` validates the Ghostty config.
+
 ## 2.2.0 — herdr
 
 ### Added
