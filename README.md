@@ -1,100 +1,53 @@
-# 🌌 Terminal Setup — Ghostty + Vim + TMUX (Catppuccin Latte Edition)
+# terminal-setup
 
-**A high-performance, aesthetically pleasing, zero-dependency development environment optimized for restricted corporate environments, firewalls, and proxy networks.**
+My terminal, as code: **Ghostty + tmux + Neovim + zsh**, all in one light palette ([Catppuccin Latte](https://github.com/catppuccin/catppuccin)), installed as symlinks with [GNU Stow](https://www.gnu.org/software/stow/).
 
----
+![version](https://img.shields.io/badge/version-2.0.0-8839ef)
 
-## 🎨 Aesthetics & Stack
-
-- **Theme:** [Catppuccin Latte](https://github.com/catppuccin/catppuccin) — Light pastel palette for Ghostty, Vim and mdpreview; the TMUX status bar stays Gruvbox (falls back to Gruvbox Dark, then Tokyo Night, if unavailable).
-- **Font:** [JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads) (Size 15) with fallback monospace fonts.
-- **Terminal:** [Ghostty](https://github.com/ghostty-org/ghostty) with 24-bit TrueColor support (`COLORTERM=truecolor`).
-- **Multiplexer:** TMUX (Standalone, zero-TPM runtime dependency).
-- **Editor:** Neovim (`vi`, `vim` and `$EDITOR` point to `nvim`); the Pure Vim config is still shipped in `vim/`.
-- **Shell:** ZSH (Native `compinit` autocomplete, autosuggestions, syntax-highlighting & proxy helpers).
-
----
-
-## 📂 Modular Repository Architecture
-
-Each tool is isolated in its dedicated directory containing configuration files and individual documentation:
-
-```text
-.
-├── ghostty/
-│   ├── config        # Native Ghostty configuration (Catppuccin Latte)
-│   └── README.md     # Ghostty documentation & keybindings
-├── tmux/
-│   ├── tmux.conf     # TMUX config, home dashboard (picker.sh), Claude notifications
-│   ├── preview.sh    # Floating preview popup script
-│   └── README.md     # TMUX keybindings & preview popup guide
-├── vim/
-│   ├── vimrc         # Pure Vim/Neovim configuration
-│   ├── colors/       # Vendored offline themes (Catppuccin Latte/Frappe, Gruvbox Dark, Tokyo Night)
-│   ├── syntax/       # Offline TypeScript & TSX syntax definitions
-│   └── README.md     # Vim keybindings & search guide
-├── zsh/
-│   ├── zshrc         # Resilient ZSH shell config & proxy helpers
-│   ├── mdpreview     # Markdown & Mermaid.js browser previewer script
-│   └── README.md     # ZSH documentation & functions
-└── README.md         # Repository root overview
-```
-
----
-
-## 🚀 Quick Start & Installation
-
-### 1. Clone & Link Configurations
+## Install
 
 ```bash
 git clone https://github.com/malaquiasdev/terminal-setup.git ~/Developer/me/terminal-setup
 cd ~/Developer/me/terminal-setup
 
-# Link application configurations
-ln -sf ~/Developer/me/terminal-setup/tmux/tmux.conf ~/.tmux.conf
-ln -sf ~/Developer/me/terminal-setup/vim/vimrc ~/.vimrc
-ln -sf ~/Developer/me/terminal-setup/zsh/zshrc ~/.zshrc
-ln -sf ~/Developer/me/terminal-setup/vim ~/.vim
-
-# Link local binary scripts
-mkdir -p ~/.local/bin
-ln -sf ~/Developer/me/terminal-setup/zsh/mdpreview ~/.local/bin/mdpreview
-
-# Link Ghostty configuration (if Ghostty is installed)
-mkdir -p ~/.config/ghostty
-ln -sf ~/Developer/me/terminal-setup/ghostty/config ~/.config/ghostty/config
+brew bundle            # Ghostty, font, neovim, tmux, stow, fzf, ripgrep, ...
+make dry-run           # shows every symlink that would be created; changes nothing
+make backup            # moves conflicting files to ~/.dotfiles-backup/<timestamp>
+make install           # stow: symlink all packages into $HOME
 ```
 
----
+`make install` is idempotent (it restows). If something in `$HOME` conflicts, Stow aborts **before** changing anything and tells you which file.
+`make uninstall` removes the links. `make check` lints the scripts and loads every config in a sandbox.
 
-## ⌨️ Key Features & Shortcuts
+First Neovim launch: lazy.nvim installs the plugins and Mason downloads the language servers (needs network). Close and reopen once the downloads finish; LSP attaches from the second launch on.
 
-### 🪟 TMUX (Prefix: `Ctrl + a`)
-- **Panes:** `Ctrl+a \` (vertical split), `Ctrl+a -` (horizontal split), `Ctrl+a` + `Arrow Keys` or `h/j/k/l`.
-- **Preview Popups:** `Ctrl+a w` (floating window preview picker), `Ctrl+a p` (floating session preview picker).
-- **Clipboard:** Automatic OS clipboard integration (`pbcopy` on macOS, `clip.exe` on WSL2, `xclip` on Linux).
+## Layout
 
-### ⌨️ Vim / Neovim (Leader: `<Space>`)
-- **Navigation:** `<Space>` + `Arrow Keys` or `<Space> + h/j/k/l` to switch windows.
-- **File Explorer:** `<Space> e` to toggle Netrw file tree.
-- **File Search:** `<Space> ff` to search files by name (`:find <Tab>`).
-- **Text Search (Ripgrep):** `<Space> fg` to live grep project text, `<Space> fw` to grep word under cursor.
-- **Telescope-Style Quickfix:** Aligned, clean search results list with automatic 14-line height (`q` to close).
-- **Markdown Preview:** `<Space> mp` to preview the current file's rendered Markdown & Mermaid.js diagrams in the browser. Inside an OpenSpec change (a directory with `.openspec.yaml` or `proposal.md`), it combines every `.md` in the change (`proposal.md` → `design.md` → `specs/**/*.md` → `tasks.md` → others) into one page with a sidebar table of contents, reusing the same browser tab instead of opening a new one per file.
+Each directory is a Stow package that mirrors where its files land in `$HOME` (`dot-zshrc` becomes `.zshrc`):
 
-### 🐚 ZSH Shell & Proxy Helpers
-- **Corporate Proxy:** `setproxy <url>`, `showproxy`, `unsetproxy`.
-- **Smart Launcher:** `tm` opens the TMUX `home` dashboard; `tm <name>` creates or attaches to a session.
-- **Markdown Previewer:** `mdpreview <file.md|dir>` (renders Markdown + Mermaid.js in browser; auto-combines an OpenSpec change's files into one page and reuses the existing browser tab).
+| Package | Lands in | What |
+| --- | --- | --- |
+| `ghostty/` | `~/.config/ghostty/config` | Font, theme, split keybindings |
+| `tmux/` | `~/.config/tmux/tmux.conf` | Config on the [tmux-sensible](https://github.com/tmux-plugins/tmux-sensible) baseline, Latte status bar |
+| `nvim/` | `~/.config/nvim/` | Lua config: lazy.nvim, LSP, completion, treesitter, formatting |
+| `zsh/` | `~/.zshrc` | Fast startup, lazy nvm/sdkman, proxy helpers |
+| `bin/` | `~/.local/bin/` | `tmux-picker` (home dashboard), `tmux-preview`, `claude-notify`, `mdpreview` |
 
----
+Machine-specific zsh settings (work proxy, extra PATH entries) go in `~/.zshrc.local`, which is sourced if present and never committed.
 
-## 📖 Component Documentation
+## Design choices (and who they came from)
 
-- 👻 [Ghostty Setup Guide](ghostty/README.md)
-- 🪟 [TMUX & Preview Popup Guide](tmux/README.md)
-- ⌨️ [Vim & Search Keybindings Guide](vim/README.md)
-- 🐚 [ZSH & Proxy Helper Guide](zsh/README.md)
+- **Neovim** follows the LazyVim layout (`lua/config`, `lua/plugins`) and kickstart.nvim's habits: leader set first, a `desc` on every keymap, buffer-local LSP keymaps, augroups with `clear = true`, native `vim.lsp.config/enable` (Neovim 0.11). Plugins are pinned in `lazy-lock.json`.
+- **zsh** targets [zsh-bench](https://github.com/romkatv/zsh-bench) latency: no subprocesses at startup, nvm/sdkman load on first use, plain `compinit`.
+- **tmux** takes its baseline from tmux-sensible, then adds the home dashboard, Claude Code awareness and popups. [Keys](docs/keybindings.md).
+- **Stow** over a hand-rolled script: it refuses to overwrite, has a native dry-run, and `stow -D` undoes cleanly.
 
----
-*Maintained with ❤️ by [malaquiasdev](https://github.com/malaquiasdev) • Branch: `main`*
+## Notes
+
+- `nvim-treesitter` is on its frozen `master` branch because `main` needs Neovim 0.12. Switch when you upgrade.
+- tmux plugins (resurrect/continuum) are optional: install [tpm](https://github.com/tmux-plugins/tpm) to enable them; everything else works without it.
+- Claude Code hooks should call `~/.local/bin/claude-notify` (it used to live at `tmux/claude-notify.sh`).
+
+## License
+
+[MIT](LICENSE)

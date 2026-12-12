@@ -149,7 +149,7 @@ case "$MODE" in
   list-windows) list_windows ;;
   sessions)
     TARGET="$(pick ' Sessões ' sessions "$SESSION_PREVIEW")" || exit 0
-    [[ -n "$TARGET" ]] && exec "$(dirname "$SELF")/preview.sh" "$TARGET"
+    [[ -n "$TARGET" ]] && exec "$(dirname "$SELF")/tmux-preview" "$TARGET"
     ;;
   switch)
     TARGET="$(pick ' Sessões ' sessions "$SESSION_PREVIEW")" || exit 0
@@ -157,7 +157,7 @@ case "$MODE" in
     ;;
   windows)
     TARGET="$(pick ' Janelas ' windows "$WINDOW_PREVIEW")" || exit 0
-    [[ -n "$TARGET" ]] && exec "$(dirname "$SELF")/preview.sh" "$TARGET"
+    [[ -n "$TARGET" ]] && exec "$(dirname "$SELF")/tmux-preview" "$TARGET"
     ;;
   home)
     while true; do
@@ -169,7 +169,7 @@ case "$MODE" in
     done
     ;;
   *)
-    echo "usage: picker.sh [sessions|switch|windows|home]" >&2
+    echo "usage: tmux-picker [sessions|switch|windows|home]" >&2
     exit 1
     ;;
 esac

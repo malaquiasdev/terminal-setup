@@ -1,0 +1,145 @@
+# zsh — fast by default
+# Stowed to ~/.zshrc. Machine-specific bits (work proxy URL, extra PATH, tokens)
+# belong in ~/.zshrc.local, which is sourced at the end and never committed.
+#
+# Rules this file follows (see romkatv/zsh-bench):
+#   * no subprocess on startup when a static value will do (no `brew shellenv`,
+#     no `go env`, no `podman machine inspect`);
+#   * slow version managers (nvm, sdkman) load on first use, not at startup;
+#   * plain `compinit` (not `-C`), run once, after fpath is final;
+#   * measure with zsh-bench, not `time zsh -lic exit`.
+
+# ── Environment ─────────────────────────────────────────────────────────
+export EDITOR=nvim VISUAL=nvim
+export COLORTERM=truecolor
+export LANG=${LANG:-en_US.UTF-8}
+
+# ── PATH (deduplicated; only directories that exist) ────────────────────
+typeset -U path fpath          # -U: drop duplicates
+
+if [[ -d /opt/homebrew ]]; then
+  export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
+  fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+  path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+elif [[ -d /usr/local/Homebrew ]]; then
+  export HOMEBREW_PREFIX=/usr/local
+  path=(/usr/local/bin /usr/local/sbin $path)
+fi
+
+export BUN_INSTALL="$HOME/.bun"
+for dir in "$HOME/.local/bin" "$HOME/.cargo/bin" "$BUN_INSTALL/bin" "$HOME/go/bin" \
+           "${HOMEBREW_PREFIX:-/nonexistent}/opt/libpq/bin"; do
+  [[ -d $dir ]] && path=($dir $path)
+done
+unset dir
+
+# ── Lazy-loaded version managers ────────────────────────────────────────
+# Sourcing nvm.sh costs 300–500 ms per shell; wrap it so the first call pays instead.
+export NVM_DIR="$HOME/.nvm"
+if [[ -s $NVM_DIR/nvm.sh ]]; then
+  _nvm_load() {
+    unset -f nvm node npm npx corepack _nvm_load
+    source "$NVM_DIR/nvm.sh"
+  }
+  for _cmd in nvm node npm npx corepack; do
+    eval "$_cmd() { _nvm_load; $_cmd \"\$@\" }"
+  done
+  unset _cmd
+fi
+
+export SDKMAN_DIR="$HOME/.sdkman"
+if [[ -s $SDKMAN_DIR/bin/sdkman-init.sh ]]; then
+  sdk() { unset -f sdk; source "$SDKMAN_DIR/bin/sdkman-init.sh"; sdk "$@" }
+fi
+
+# podman as the docker backend (Supabase CLI etc.): resolve the socket on demand.
+podman-env() {
+  export DOCKER_HOST="unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}' 2>/dev/null)"
+  echo "DOCKER_HOST=$DOCKER_HOST"
+}
+supabase() { [[ -n $DOCKER_HOST ]] || podman-env >/dev/null; command supabase "$@" }
+
+# ── History ─────────────────────────────────────────────────────────────
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS SHARE_HISTORY EXTENDED_HISTORY
+
+# ── Shell behaviour ─────────────────────────────────────────────────────
+setopt AUTO_CD INTERACTIVE_COMMENTS NO_BEEP
+
+# ── Completion ──────────────────────────────────────────────────────────
+autoload -Uz compinit && compinit
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# ── Plugins (installed via the Brewfile; skipped silently if missing) ───
+_plugin_dir="${HOMEBREW_PREFIX:-/usr}/share"
+[[ -f $_plugin_dir/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+  source "$_plugin_dir/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# fzf: Ctrl-R history search, Ctrl-T file picker, Alt-C cd.
+(( $+commands[fzf] )) && source <(fzf --zsh)
+# syntax-highlighting must be sourced last among the plugins.
+[[ -f $_plugin_dir/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  source "$_plugin_dir/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+unset _plugin_dir
+
+# ── Prompt ──────────────────────────────────────────────────────────────
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+else
+  PROMPT='%F{blue}%~%f %# '
+fi
+
+# ── Aliases ─────────────────────────────────────────────────────────────
+alias vi=nvim vim=nvim
+
+if (( $+commands[eza] )); then
+  alias ls='eza --icons' ll='eza -la --icons' lt='eza --tree --level=2 --icons'
+else
+  alias ls='ls -G' ll='ls -laG'
+fi
+
+alias gc='git checkout' gcb='git checkout -b' gcm='git commit -m'
+alias gp='git fetch -p && git pull' gps='git push'
+alias gb='git branch' ga='git add' gs='git stash' gm='git merge' gr='git rebase'
+alias gst='git status -sb' gd='git diff' gl='git log --oneline --graph --decorate -20'
+
+alias k=kubectl kdp='kubectl describe pod' kgs='kubectl get svc' kgp='kubectl get pods'
+
+# ── tmux ────────────────────────────────────────────────────────────────
+alias tls='tmux ls'
+alias tk='tmux kill-session -t'
+
+# tm            -> the `home` dashboard (all sessions, live preview)
+# tm <name>     -> attach to the session, creating it if needed
+tm() {
+  if [[ -z $1 ]]; then
+    tmux new-session -A -s home "$HOME/.local/bin/tmux-picker home"
+  else
+    tmux new-session -A -s "$1"
+  fi
+}
+
+# ── Corporate proxy helpers ─────────────────────────────────────────────
+# Set a default in ~/.zshrc.local:  export DEFAULT_PROXY="http://proxy:8080"
+setproxy() {
+  local p="${1:-$DEFAULT_PROXY}"
+  [[ -n $p ]] || { echo "usage: setproxy <http://proxy-host:port>"; return 1; }
+  export http_proxy=$p https_proxy=$p HTTP_PROXY=$p HTTPS_PROXY=$p ftp_proxy=$p
+  export no_proxy="localhost,127.0.0.1,.local,.internal"
+  echo "proxy set: $p"
+}
+unsetproxy() {
+  unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ftp_proxy no_proxy
+  echo "proxy cleared"
+}
+showproxy() {
+  echo "http_proxy  = ${http_proxy:-none}"
+  echo "https_proxy = ${https_proxy:-none}"
+  echo "no_proxy    = ${no_proxy:-none}"
+}
+
+# ── Machine-local overrides ─────────────────────────────────────────────
+[[ -f $HOME/.zshrc.local ]] && source "$HOME/.zshrc.local"
