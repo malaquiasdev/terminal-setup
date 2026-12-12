@@ -5,7 +5,8 @@
 # --- Font ---------------------------------------------------------------
 font-family = JetBrainsMono Nerd Font
 font-size = 15
-font-thicken = true                    # macOS: slightly heavier strokes on light themes
+# macOS: slightly heavier strokes on light themes
+font-thicken = true
 
 # --- Theme --------------------------------------------------------------
 # Built into Ghostty. Browse with: ghostty +list-themes
@@ -33,6 +34,9 @@ copy-on-select = clipboard
 # --- Keybindings (super = cmd) -------------------------------------------
 keybind = super+ctrl+r=reload_config
 keybind = super+k=clear_screen
+# Ghostty's default for cmd+shift+w is close_window (every tab at once); keep it
+# closing just the tab. cmd+alt+w also closes the tab, cmd+w closes the split.
+keybind = super+shift+w=close_tab
 
 # Splits
 keybind = super+d=new_split:right
