@@ -30,6 +30,13 @@ else
   echo "skipped: starship not installed"
 fi
 
+step "herdr config"
+if command -v herdr >/dev/null; then
+  if HERDR_CONFIG_PATH="$PWD/herdr/.config/herdr/config.toml" herdr config check; then :; else echo "FAIL: herdr config check"; fail=1; fi
+else
+  echo "skipped: herdr not installed"
+fi
+
 step "stow install in a sandbox HOME (conflict, backup, idempotency)"
 if command -v stow >/dev/null; then
   fake="$(mktemp -d)"
@@ -40,7 +47,7 @@ if command -v stow >/dev/null; then
   HOME="$fake" make -s install >/dev/null 2>&1 || { echo "FAIL: install after backup"; fail=1; }
   links="$(find "$fake" -type l -not -path '*/.dotfiles-backup/*' | wc -l | tr -d ' ')"
   echo "links created: $links"
-  [[ $links -ge 20 ]] || { echo "FAIL: expected >= 20 links"; fail=1; }
+  [[ $links -ge 22 ]] || { echo "FAIL: expected >= 22 links"; fail=1; }
   [[ $(HOME="$fake" make -s backup) == "nothing to back up" ]] || { echo "FAIL: backup is not idempotent"; fail=1; }
   HOME="$fake" make -s uninstall >/dev/null 2>&1 || fail=1
   [[ -z $(find "$fake" -type l -not -path '*/.dotfiles-backup/*') ]] || { echo "FAIL: uninstall left links"; fail=1; }

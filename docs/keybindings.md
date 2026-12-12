@@ -10,6 +10,27 @@
 | `cmd+k` | Clear screen |
 | `cmd+ctrl+r` | Reload config |
 
+## herdr (prefix `Ctrl+b`, the herdr defaults; none are overridden here)
+Taken from `herdr --default-config`; run that for the full list.
+| Key | Action |
+| --- | --- |
+| `prefix + ?` | Help |
+| `prefix + c` / `n` / `p` | New tab / next tab / previous tab |
+| `prefix + 1..9` | Switch tab |
+| `prefix + v` / `minus` | Split vertical / horizontal |
+| `prefix + h j k l` | Focus pane left / down / up / right |
+| `prefix + z` | Zoom pane |
+| `prefix + r` | Resize mode |
+| `prefix + x` | Close pane |
+| `prefix + shift+x` | Close tab |
+| `prefix + w` | Workspace picker |
+| `prefix + shift+n` | New workspace |
+| `prefix + b` | Toggle sidebar |
+| `prefix + e` | Edit scrollback |
+| `prefix + s` | Settings (theme picker) |
+| `prefix + q` | Detach |
+| `prefix + shift+r` | Reload config |
+
 ## tmux (prefix `Ctrl+a`)
 | Key | Action |
 | --- | --- |

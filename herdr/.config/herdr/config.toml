@@ -1,0 +1,20 @@
+# herdr — terminal workspace manager for coding agents.
+# Stowed to ~/.config/herdr/config.toml. Validate: herdr config check
+# Apply to a running server: herdr server reload-config  (or prefix + shift+r)
+# All defaults: herdr --default-config
+
+onboarding = false
+
+[theme]
+# Catppuccin Latte, same palette as Ghostty, Neovim, tmux and Starship.
+# To follow the system light/dark appearance instead, replace `name` with:
+#   auto_switch = true
+#   dark_name = "catppuccin"
+#   light_name = "catppuccin-latte"
+name = "catppuccin-latte"
+
+# Keybindings are the herdr defaults on purpose (prefix = ctrl+b).
+# Add a [keys] section only to override something.
+
+[ui.toast]
+delivery = "system"   # macOS notifications; "off" silences, the default is in-app

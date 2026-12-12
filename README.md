@@ -1,8 +1,8 @@
 # terminal-setup
 
-My terminal, as code: **Ghostty + tmux + Neovim + zsh**, all in one light palette ([Catppuccin Latte](https://github.com/catppuccin/catppuccin)), installed as symlinks with [GNU Stow](https://www.gnu.org/software/stow/).
+My terminal, as code: **Ghostty + herdr + Neovim + zsh** (tmux is still included), all in one light palette ([Catppuccin Latte](https://github.com/catppuccin/catppuccin)), installed as symlinks with [GNU Stow](https://www.gnu.org/software/stow/).
 
-![version](https://img.shields.io/badge/version-2.1.0-8839ef)
+![version](https://img.shields.io/badge/version-2.2.0-8839ef)
 
 ## Install
 
@@ -28,6 +28,7 @@ Each directory is a Stow package that mirrors where its files land in `$HOME` (`
 | Package | Lands in | What |
 | --- | --- | --- |
 | `ghostty/` | `~/.config/ghostty/config` | Font, theme, split keybindings |
+| `herdr/` | `~/.config/herdr/config.toml` | [herdr](https://herdr.dev) workspace manager for coding agents: Latte theme, default keybindings |
 | `tmux/` | `~/.config/tmux/tmux.conf` | Config on the [tmux-sensible](https://github.com/tmux-plugins/tmux-sensible) baseline, rounded-pill Latte status bar |
 | `nvim/` | `~/.config/nvim/` | Lua config: lazy.nvim, LSP, completion, treesitter, formatting |
 | `starship/` | `~/.config/starship.toml` | Catppuccin Latte powerline prompt (needs a Nerd Font) |

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.2.0 — herdr
+
+### Added
+- `herdr/` package: `~/.config/herdr/config.toml` in the repo, with the **Catppuccin Latte** theme (herdr defaulted to the dark `catppuccin`) and your existing settings (`onboarding = false`, system notifications). Keybindings are the herdr defaults on purpose.
+- `herdr` in the `Brewfile`; `make check` runs `herdr config check` (it exits non-zero on a bad theme name or key).
+- herdr keybindings in `docs/keybindings.md`.
+
+### Changed
+- README now presents herdr as the main multiplexer. tmux stays in the repo, unchanged.
+
+### Not included (yet)
+- `herdr integration install claude`: it writes a hook into `~/.claude` and is left for an explicit decision. Without it herdr cannot report Claude Code's working/blocked state precisely.
+
+### Migration
+```bash
+git pull && make backup && make install      # links the herdr package
+herdr server reload-config                   # or prefix + shift+r
+```
+
 ## 2.1.0 — a theme that holds together
 
 ### Changed
