@@ -53,6 +53,8 @@ nvim --headless +"lua vim.defer_fn(function() \
 nvim --headless +"lua vim.defer_fn(function() vim.cmd('edit ' .. vim.fn.fnameescape('$PWD/VERSION')); \
   io.stdout:write((vim.wo.number and vim.wo.cursorline and vim.wo.list) and 'dashboard->file options ok\n' or 'dashboard->file options BROKEN\n'); \
   vim.cmd('qa!') end, 500)" 2>&1
+# Regression: the lualine theme must exist (a missing one only shows a warning at runtime).
+nvim --headless +"lua io.stdout:write(pcall(require, 'lualine.themes.catppuccin-latte') and 'lualine theme ok\n' or 'lualine theme MISSING\n'); vim.cmd('qa!')" 2>&1
 rm -rf "$sandbox"
 
 echo

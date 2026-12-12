@@ -66,7 +66,7 @@ return {
     "nvim-lualine/lualine.nvim",
     event = "VeryLazy",
     opts = {
-      options = { theme = "catppuccin", globalstatus = true, component_separators = "", section_separators = "" },
+      options = { theme = "catppuccin-latte", globalstatus = true, component_separators = "", section_separators = "" },
     },
   },
 }
