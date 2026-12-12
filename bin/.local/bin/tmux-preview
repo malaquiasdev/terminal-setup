@@ -4,7 +4,7 @@
 # active-window, so previewing doesn't yank the original client around.
 set -uo pipefail
 
-TARGET="${1:?usage: preview.sh <session[:window[.pane]]>}"
+TARGET="${1:?usage: tmux-preview <session[:window[.pane]]>}"
 SRC_SESSION="${TARGET%%:*}"
 GROUP="_preview_$$"
 
@@ -19,4 +19,5 @@ if [[ "$TARGET" == *:* ]]; then
   tmux select-window -t "$GROUP:$WIN" 2>/dev/null || true
 fi
 
+# shellcheck disable=SC1007  # intentional: run this one command with TMUX unset
 TMUX= tmux attach -t "$GROUP"

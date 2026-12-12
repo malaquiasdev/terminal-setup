@@ -1,0 +1,48 @@
+# Ghostty — Catppuccin Latte
+# Stowed to ~/.config/ghostty/config. Reload: super+ctrl+r
+# Reference: `ghostty +show-config --default --docs`
+
+# --- Font ---------------------------------------------------------------
+font-family = JetBrainsMono Nerd Font
+font-size = 15
+font-thicken = true                    # macOS: slightly heavier strokes on light themes
+
+# --- Theme --------------------------------------------------------------
+# Built into Ghostty. Browse with: ghostty +list-themes
+theme = Catppuccin Latte
+background-opacity = 0.95
+background-blur-radius = 20
+
+# --- Window -------------------------------------------------------------
+window-padding-x = 12
+window-padding-y = 12
+macos-titlebar-style = transparent
+
+# --- Cursor & mouse -----------------------------------------------------
+cursor-style = block
+cursor-style-blink = false
+mouse-hide-while-typing = true
+
+# --- Behavior -----------------------------------------------------------
+shell-integration = zsh
+confirm-close-surface = false
+# Plain clipboard on selection: "true" would silently overwrite the system
+# clipboard on every mouse selection, "clipboard" is explicit about it.
+copy-on-select = clipboard
+
+# --- Keybindings (super = cmd) -------------------------------------------
+keybind = super+ctrl+r=reload_config
+keybind = super+k=clear_screen
+
+# Splits
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down
+keybind = super+shift+enter=toggle_split_zoom
+keybind = super+alt+left=goto_split:left
+keybind = super+alt+right=goto_split:right
+keybind = super+alt+up=goto_split:up
+keybind = super+alt+down=goto_split:down
+keybind = super+shift+left=resize_split:left,10
+keybind = super+shift+right=resize_split:right,10
+keybind = super+shift+up=resize_split:up,10
+keybind = super+shift+down=resize_split:down,10

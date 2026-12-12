@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Validate every config without touching the real $HOME or the running tmux.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+fail=0
+step() { printf '\n== %s\n' "$1"; }
+run() { "$@" || { echo "FAIL: $*"; fail=1; }; }
+
+step "shellcheck"
+run shellcheck bin/.local/bin/tmux-picker bin/.local/bin/tmux-preview bin/.local/bin/claude-notify \
+  bin/.local/bin/mdpreview scripts/*.sh
+
+step "zsh syntax"
+run zsh -n zsh/dot-zshrc
+
+step "tmux config (private socket)"
+sock="check-$$"
+out="$(tmux -L "$sock" -f "$PWD/tmux/.config/tmux/tmux.conf" start-server \; show -g prefix 2>&1)"
+echo "$out"
+[[ $out == "prefix C-a" ]] || { echo "FAIL: tmux.conf did not load cleanly"; fail=1; }
+tmux -L "$sock" kill-server 2>/dev/null
+
+step "stow install in a sandbox HOME (conflict, backup, idempotency)"
+if command -v stow >/dev/null; then
+  fake="$(mktemp -d)"
+  echo "# pre-existing" >"$fake/.zshrc"
+  HOME="$fake" make -s install >/dev/null 2>&1 && { echo "FAIL: install should abort on a conflicting ~/.zshrc"; fail=1; }
+  [[ $(cat "$fake/.zshrc") == "# pre-existing" ]] || { echo "FAIL: stow touched a conflicting file"; fail=1; }
+  HOME="$fake" make -s backup >/dev/null || fail=1
+  HOME="$fake" make -s install >/dev/null 2>&1 || { echo "FAIL: install after backup"; fail=1; }
+  links="$(find "$fake" -type l -not -path '*/.dotfiles-backup/*' | wc -l | tr -d ' ')"
+  echo "links created: $links"
+  [[ $links -ge 15 ]] || { echo "FAIL: expected >= 15 links"; fail=1; }
+  [[ $(HOME="$fake" make -s backup) == "nothing to back up" ]] || { echo "FAIL: backup is not idempotent"; fail=1; }
+  HOME="$fake" make -s uninstall >/dev/null 2>&1 || fail=1
+  [[ -z $(find "$fake" -type l -not -path '*/.dotfiles-backup/*') ]] || { echo "FAIL: uninstall left links"; fail=1; }
+  rm -rf "$fake"
+else
+  echo "skipped: stow not installed"
+fi
+
+step "nvim (sandboxed XDG dirs, headless)"
+sandbox="$(mktemp -d)"
+mkdir -p "$sandbox/config"
+ln -s "$PWD/nvim/.config/nvim" "$sandbox/config/nvim"
+export XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" \
+       XDG_STATE_HOME="$sandbox/state" XDG_CACHE_HOME="$sandbox/cache"
+run nvim --headless "+Lazy! restore" +qa
+nvim --headless +"lua vim.defer_fn(function() \
+  io.stdout:write(vim.g.colors_name == 'catppuccin-latte' and 'colorscheme ok\n' or 'colorscheme MISSING\n'); \
+  vim.cmd('qa!') end, 500)" 2>&1
+rm -rf "$sandbox"
+
+echo
+((fail)) && { echo "check FAILED"; exit 1; } || echo "check passed"
