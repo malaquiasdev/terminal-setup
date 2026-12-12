@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Ghostty: solid background.** `background-opacity` is now `1` and the blur is gone. With a light theme, the window behind the terminal showed through the text.
+
 ## 2.2.1
 
 ### Fixed
