@@ -4,6 +4,7 @@ cask "font-jetbrains-mono-nerd-font"
 
 # Core
 brew "neovim"       # >= 0.11
+brew "herdr"        # terminal workspace manager for coding agents
 brew "tmux"         # >= 3.2 (XDG config path)
 brew "stow"         # installs the dotfiles as symlinks (see Makefile)
 

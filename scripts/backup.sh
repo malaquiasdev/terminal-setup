@@ -11,6 +11,7 @@ targets=(
   "$HOME/.config/nvim"
   "$HOME/.config/ghostty/config"
   "$HOME/.config/starship.toml"
+  "$HOME/.config/herdr/config.toml"
   "$HOME/.local/bin/mdpreview"
   "$HOME/.local/bin/tmux-picker"
   "$HOME/.local/bin/tmux-preview"
