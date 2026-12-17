@@ -6,6 +6,7 @@
 - **Neovim: Markdown files with code blocks raised `attempt to call method 'range' (a nil value)`.** The frozen `master` branch of nvim-treesitter does not work with current Neovim (seen on 0.13). The config now uses `main`, which needs Neovim 0.12+ and the `tree-sitter` CLI.
 
 ### Added
+- **Ghostty opens in herdr.** The first window attaches to herdr in `~/Developer`. Leaving herdr gives a normal shell. Closing the last window now quits Ghostty, so the next launch attaches again; what runs in herdr is not affected.
 - A Catppuccin Latte pixel-art banner at the top of the README.
 - `go` in the `Brewfile`: Mason needs it to install `gopls`, which is in the language server list.
 - Development tools in the `Brewfile`: `gh`, `yarn`, `tenv` (Terraform), `awscli`, `podman` and `docker-compose`. The README says how to install nvm and what to run on first use.

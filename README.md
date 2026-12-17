@@ -29,7 +29,7 @@ Each directory is a Stow package that mirrors where its files land in `$HOME` (`
 
 | Package | Lands in | What |
 | --- | --- | --- |
-| `ghostty/` | `~/.config/ghostty/config` | Font, theme, split keybindings |
+| `ghostty/` | `~/.config/ghostty/config` | Font, theme, split keybindings; opens herdr in `~/Developer` |
 | `herdr/` | `~/.config/herdr/config.toml` | [herdr](https://herdr.dev) workspace manager for coding agents: Latte theme, default keybindings |
 | `tmux/` | `~/.config/tmux/tmux.conf` | Config on the [tmux-sensible](https://github.com/tmux-plugins/tmux-sensible) baseline, rounded-pill Latte status bar |
 | `nvim/` | `~/.config/nvim/` | Lua config: lazy.nvim, LSP, completion, treesitter, formatting |
