@@ -8,6 +8,7 @@
 ### Added
 - A Catppuccin Latte pixel-art banner at the top of the README.
 - `go` in the `Brewfile`: Mason needs it to install `gopls`, which is in the language server list.
+- Development tools in the `Brewfile`: `gh`, `yarn`, `tenv` (Terraform), `awscli`, `podman` and `docker-compose`. The README says how to install nvm and what to run on first use.
 - `tree-sitter-cli` in the `Brewfile`; `make check` opens a Markdown file with a code block.
 
 ### Changed

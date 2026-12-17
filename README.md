@@ -49,6 +49,8 @@ Machine-specific zsh settings (work proxy, extra PATH entries) go in `~/.zshrc.l
 ## Notes
 
 - `nvim-treesitter` is on its `main` branch, which needs Neovim 0.12+ and the `tree-sitter` CLI (both in the `Brewfile`). The old `master` branch breaks on Markdown code blocks in current Neovim.
+- **Not in the `Brewfile`: nvm.** `.zshrc` loads it from `~/.nvm`, where Homebrew does not put it. Install it with `git clone --branch v0.42.0 https://github.com/nvm-sh/nvm.git ~/.nvm`, then `nvm install <version>` in a new shell.
+- **First use of the container and Terraform tools.** `podman machine init && podman machine start` creates the VM (run `podman machine start` again after a reboot). `tenv tf install <version> && tenv tf use <version>` picks the Terraform version.
 - tmux plugins (resurrect/continuum) are optional: install [tpm](https://github.com/tmux-plugins/tpm) to enable them; everything else works without it.
 - **Claude Code in herdr (optional).** `herdr integration install claude` adds a `SessionStart` hook (`~/.claude/hooks/herdr-agent-state.sh`, plus an entry in `~/.claude/settings.json`). Inside herdr it tells the server which Claude session runs in which pane; outside herdr it exits immediately. It does **not** report working/blocked state. The script is generated and overwritten by herdr, so it is not in this repo. Undo with `herdr integration uninstall claude`; check with `herdr integration status`.
 - Claude Code hooks should call `~/.local/bin/claude-notify` (it used to live at `tmux/claude-notify.sh`).
