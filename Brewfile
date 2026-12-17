@@ -30,3 +30,9 @@ brew "prettier"
 # Development
 brew "go"           # Mason builds gopls with it
 brew "shellcheck"
+brew "gh"
+brew "yarn"         # classic (v1 lockfiles)
+brew "tenv"         # Terraform versions: tenv tf install <version>
+brew "awscli"
+brew "podman"       # containers; first use: podman machine init && podman machine start
+brew "docker-compose" # provider behind `podman compose`
