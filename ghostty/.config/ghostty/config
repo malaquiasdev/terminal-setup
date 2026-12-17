@@ -25,6 +25,17 @@ cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
 
+# --- Startup ------------------------------------------------------------
+# The first window attaches to herdr, in ~/Developer. Leaving herdr (prefix + q)
+# drops to a normal shell; new tabs and windows are normal shells too.
+working-directory = ~/Developer
+initial-command = /bin/zsh -lic "herdr; exec /bin/zsh -li"
+# initial-command runs once per Ghostty process, so closing the last window quits
+# the app: the next launch attaches again. herdr keeps everything running.
+quit-after-last-window-closed = true
+# herdr restores the layout; a window restored by macOS would only add a second one.
+window-save-state = never
+
 # --- Behavior -----------------------------------------------------------
 shell-integration = zsh
 confirm-close-surface = false
