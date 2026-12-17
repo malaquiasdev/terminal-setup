@@ -82,6 +82,15 @@ nvim --headless +"lua vim.defer_fn(function() vim.cmd('edit ' .. vim.fn.fnameesc
   vim.cmd('qa!') end, 500)" 2>&1
 # Regression: the lualine theme must exist (a missing one only shows a warning at runtime).
 nvim --headless +"lua io.stdout:write(pcall(require, 'lualine.themes.catppuccin-latte') and 'lualine theme ok\n' or 'lualine theme MISSING\n'); vim.cmd('qa!')" 2>&1
+# Regression: code blocks in Markdown (injected parsers) crashed nvim-treesitter's old `master` branch.
+printf '# t\n\n~~~lua\nlocal a = 1\n~~~\n' >"$sandbox/t.md"
+ts="$(nvim --headless +"lua require('nvim-treesitter').install({ 'markdown', 'markdown_inline', 'lua' }):wait(120000); \
+  vim.cmd('edit ' .. vim.fn.fnameescape('$sandbox/t.md')); \
+  local ok, err = pcall(function() vim.treesitter.get_parser(0):parse(true) end); \
+  local on = vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil; \
+  io.stdout:write((ok and on) and 'markdown treesitter ok\n' or ('markdown treesitter BROKEN: ' .. tostring(err) .. '\n')); \
+  vim.cmd('qa!')" +qa! 2>&1)" # +qa!: quit even if the Lua above errors
+if [[ $ts == *"markdown treesitter ok"* ]]; then echo "markdown treesitter ok"; else echo "FAIL: $ts"; fail=1; fi
 rm -rf "$sandbox"
 
 echo

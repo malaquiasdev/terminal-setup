@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+- **Neovim: Markdown files with code blocks raised `attempt to call method 'range' (a nil value)`.** The frozen `master` branch of nvim-treesitter does not work with current Neovim (seen on 0.13). The config now uses `main`, which needs Neovim 0.12+ and the `tree-sitter` CLI.
+
 ### Added
 - A Catppuccin Latte pixel-art banner at the top of the README.
+- `go` in the `Brewfile`: Mason needs it to install `gopls`, which is in the language server list.
+- `tree-sitter-cli` in the `Brewfile`; `make check` opens a Markdown file with a code block.
 
 ### Changed
 - **Ghostty: solid background.** `background-opacity` is now `1` and the blur is gone. With a light theme, the window behind the terminal showed through the text.

@@ -3,7 +3,8 @@ cask "ghostty"
 cask "font-jetbrains-mono-nerd-font"
 
 # Core
-brew "neovim"       # >= 0.11
+brew "neovim"       # >= 0.12
+brew "tree-sitter-cli" # builds the nvim-treesitter parsers
 brew "herdr"        # terminal workspace manager for coding agents
 brew "tmux"         # >= 3.2 (XDG config path)
 brew "stow"         # installs the dotfiles as symlinks (see Makefile)
@@ -27,4 +28,5 @@ brew "shfmt"
 brew "prettier"
 
 # Development
+brew "go"           # Mason builds gopls with it
 brew "shellcheck"
