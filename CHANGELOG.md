@@ -7,6 +7,7 @@
 
 ### Added
 - A Catppuccin Latte pixel-art banner at the top of the README.
+- `go` in the `Brewfile`: Mason needs it to install `gopls`, which is in the language server list.
 - `tree-sitter-cli` in the `Brewfile`; `make check` opens a Markdown file with a code block.
 
 ### Changed

@@ -28,4 +28,5 @@ brew "shfmt"
 brew "prettier"
 
 # Development
+brew "go"           # Mason builds gopls with it
 brew "shellcheck"
